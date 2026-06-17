@@ -1,0 +1,92 @@
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { router } from 'expo-router';
+import * as Haptics from 'expo-haptics';
+import { Colors } from '../../constants/colors';
+import { FontFamily, FontSize } from '../../constants/typography';
+import { Spacing, Radius } from '../../constants/layout';
+import { StepWrapper } from '../../components/onboarding/StepWrapper';
+import { Button } from '../../components/ui/Button';
+import { useProfileStore } from '../../store/profileStore';
+import { Goal } from '../../types';
+
+const GOALS: { value: Goal; label: string; emoji: string; desc: string }[] = [
+  { value: 'build_muscle', label: 'Build Muscle', emoji: '🏋️', desc: 'Pack on size and strength' },
+  { value: 'lose_fat', label: 'Lose Fat', emoji: '🔥', desc: 'Burn fat, reveal your physique' },
+  { value: 'get_lean', label: 'Get Lean', emoji: '⚡', desc: 'Recompose — muscle up, fat down' },
+  { value: 'improve_charisma', label: 'Improve Charisma', emoji: '✨', desc: 'Presence, confidence, energy' },
+  { value: 'general_fitness', label: 'General Fitness', emoji: '🎯', desc: 'Health, longevity, feel great' },
+];
+
+export default function GoalsScreen() {
+  const updateOnboarding = useProfileStore((s) => s.updateOnboarding);
+  const stored = useProfileStore((s) => s.onboarding.goals) ?? [];
+  const [selected, setSelected] = useState<Goal[]>(stored);
+
+  const toggle = (g: Goal) => {
+    Haptics.selectionAsync();
+    setSelected((prev) => prev.includes(g) ? prev.filter((x) => x !== g) : [...prev, g]);
+  };
+
+  const handleNext = () => {
+    if (!selected.length) return;
+    updateOnboarding({ goals: selected });
+    router.push('/onboarding/stats');
+  };
+
+  return (
+    <StepWrapper
+      step={2}
+      total={6}
+      title="What are your goals?"
+      subtitle="Select all that apply. We'll build your plan around these."
+      footer={<Button label={selected.length ? `Continue (${selected.length} selected)` : 'Continue'} onPress={handleNext} disabled={!selected.length} />}
+    >
+      <View style={styles.list}>
+        {GOALS.map((g) => {
+          const isSelected = selected.includes(g.value);
+          return (
+            <TouchableOpacity
+              key={g.value}
+              style={[styles.card, isSelected && styles.cardSelected]}
+              onPress={() => toggle(g.value)}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.emoji}>{g.emoji}</Text>
+              <View style={styles.info}>
+                <Text style={[styles.label, isSelected && styles.labelSelected]}>{g.label}</Text>
+                <Text style={styles.desc}>{g.desc}</Text>
+              </View>
+              <View style={[styles.check, isSelected && styles.checkFilled]}>
+                {isSelected && <Text style={styles.checkMark}>✓</Text>}
+              </View>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </StepWrapper>
+  );
+}
+
+const styles = StyleSheet.create({
+  list: { gap: Spacing.md },
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.cardBg,
+    borderRadius: Radius.lg,
+    padding: Spacing.base,
+    borderWidth: 2,
+    borderColor: Colors.border,
+    gap: Spacing.md,
+  },
+  cardSelected: { borderColor: Colors.accent, backgroundColor: Colors.accentFaint },
+  emoji: { fontSize: 32 },
+  info: { flex: 1 },
+  label: { fontFamily: FontFamily.semiBold, fontSize: FontSize.base, color: Colors.text },
+  labelSelected: { color: Colors.accent },
+  desc: { fontFamily: FontFamily.regular, fontSize: FontSize.sm, color: Colors.textMuted, marginTop: 2 },
+  check: { width: 24, height: 24, borderRadius: Radius.full, borderWidth: 2, borderColor: Colors.border, alignItems: 'center', justifyContent: 'center' },
+  checkFilled: { backgroundColor: Colors.accent, borderColor: Colors.accent },
+  checkMark: { fontFamily: FontFamily.bold, fontSize: 13, color: Colors.background },
+});

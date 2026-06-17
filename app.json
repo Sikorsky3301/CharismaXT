@@ -1,25 +1,47 @@
 {
   "expo": {
-    "name": "charismaXT",
+    "name": "CharismaXT",
     "slug": "charismaXT",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "scheme": "charrismaxt",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#101010",
+    "splash": {
+      "image": "./assets/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#101010"
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.charrismaxt.app"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#101010"
       },
-      "predictiveBackGestureEnabled": false
+      "package": "com.charrismaxt.app"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-camera",
+        { "cameraPermission": "Allow CharismaXT to access your camera for face scans." }
+      ],
+      [
+        "expo-image-picker",
+        { "photosPermission": "Allow CharismaXT to access your photos for face scans." }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
     }
   }
 }
