@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { View, Text, StyleSheet, TextInput } from 'react-native';
 import { router } from 'expo-router';
 import Slider from '@react-native-community/slider';
-import { Colors } from '../../constants/colors';
+import { useColors } from '../../context/ThemeContext';
 import { FontFamily, FontSize } from '../../constants/typography';
 import { Spacing, Radius } from '../../constants/layout';
 import { StepWrapper } from '../../components/onboarding/StepWrapper';
@@ -16,6 +16,8 @@ export default function StatsScreen() {
   const [height, setHeight] = useState(onboarding.height_cm ?? 175);
   const [weight, setWeight] = useState(onboarding.weight_kg ?? 75);
   const [targetWeight, setTargetWeight] = useState(onboarding.target_weight_kg ?? 70);
+  const C = useColors();
+  const s = useMemo(() => makeStyles(C), [C]);
 
   const handleNext = () => {
     updateOnboarding({ name, age, height_cm: height, weight_kg: weight, target_weight_kg: targetWeight });
@@ -30,15 +32,15 @@ export default function StatsScreen() {
       subtitle="Used to calculate your calorie targets and tailor your plan."
       footer={<Button label="Continue" onPress={handleNext} />}
     >
-      <View style={styles.fields}>
-        <View style={styles.field}>
-          <Text style={styles.label}>Your Name</Text>
+      <View style={s.fields}>
+        <View style={s.field}>
+          <Text style={s.label}>Your Name</Text>
           <TextInput
-            style={styles.input}
+            style={s.input}
             value={name}
             onChangeText={setName}
             placeholder="First name"
-            placeholderTextColor={Colors.textDim}
+            placeholderTextColor={C.textDim}
           />
         </View>
 
@@ -51,14 +53,30 @@ export default function StatsScreen() {
   );
 }
 
-function SliderField({ label, value, min, max, unit, onChange }: {
-  label: string; value: number; min: number; max: number; unit: string; onChange: (v: number) => void;
+function SliderField({
+  label,
+  value,
+  min,
+  max,
+  unit,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  unit: string;
+  onChange: (v: number) => void;
 }) {
+  const C = useColors();
   return (
-    <View style={styles.sliderField}>
-      <View style={styles.sliderHeader}>
-        <Text style={styles.label}>{label}</Text>
-        <Text style={styles.sliderValue}>{Math.round(value)} <Text style={styles.unit}>{unit}</Text></Text>
+    <View style={{ gap: Spacing.xs }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontFamily: FontFamily.medium, fontSize: FontSize.base, color: C.text }}>{label}</Text>
+        <Text style={{ fontFamily: FontFamily.bold, fontSize: FontSize.xl, color: C.vivid3 }}>
+          {Math.round(value)}{' '}
+          <Text style={{ fontFamily: FontFamily.regular, fontSize: FontSize.sm, color: C.textMuted }}>{unit}</Text>
+        </Text>
       </View>
       <Slider
         style={{ width: '100%', height: 40 }}
@@ -67,30 +85,28 @@ function SliderField({ label, value, min, max, unit, onChange }: {
         step={1}
         value={value}
         onValueChange={onChange}
-        minimumTrackTintColor={Colors.accent}
-        maximumTrackTintColor={Colors.border}
-        thumbTintColor={Colors.accent}
+        minimumTrackTintColor={C.vivid3}
+        maximumTrackTintColor={C.border}
+        thumbTintColor={C.vivid3}
       />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  fields: { gap: Spacing.base },
-  field: { gap: Spacing.xs },
-  label: { fontFamily: FontFamily.medium, fontSize: FontSize.base, color: Colors.text },
-  input: {
-    backgroundColor: Colors.cardBg,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    padding: Spacing.md,
-    fontFamily: FontFamily.regular,
-    fontSize: FontSize.base,
-    color: Colors.text,
-  },
-  sliderField: { gap: Spacing.xs },
-  sliderHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  sliderValue: { fontFamily: FontFamily.bold, fontSize: FontSize.xl, color: Colors.accent },
-  unit: { fontFamily: FontFamily.regular, fontSize: FontSize.sm, color: Colors.textMuted },
-});
+function makeStyles(C: ReturnType<typeof useColors>) {
+  return StyleSheet.create({
+    fields: { gap: Spacing.base },
+    field: { gap: Spacing.xs },
+    label: { fontFamily: FontFamily.medium, fontSize: FontSize.base, color: C.text },
+    input: {
+      backgroundColor: C.cardBg,
+      borderRadius: Radius.md,
+      borderWidth: 1,
+      borderColor: C.border,
+      padding: Spacing.md,
+      fontFamily: FontFamily.regular,
+      fontSize: FontSize.base,
+      color: C.text,
+    },
+  });
+}

@@ -35,7 +35,7 @@ export default function Index() {
 
   // Show blank screen until auth resolves AND AsyncStorage finishes hydrating
   if (authLoading || !hasHydrated || fetchingSupabase) {
-    return <View style={{ flex: 1, backgroundColor: '#101010' }} />;
+    return <View style={{ flex: 1, backgroundColor: '#07090F' }} />;
   }
 
   if (!session) return <Redirect href="/(auth)/sign-in" />;

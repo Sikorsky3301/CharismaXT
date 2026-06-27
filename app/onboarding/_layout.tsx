@@ -1,12 +1,13 @@
 import { Stack } from 'expo-router';
-import { Colors } from '../../constants/colors';
+import { useColors } from '../../context/ThemeContext';
 
 export default function OnboardingLayout() {
+  const C = useColors();
   return (
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: Colors.background },
+        contentStyle: { backgroundColor: C.background },
         gestureEnabled: false,
         animation: 'slide_from_right',
       }}

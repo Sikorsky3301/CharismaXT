@@ -1,7 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, SafeAreaView, ScrollView } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { Colors } from '../../constants/colors';
+import { useColors } from '../../context/ThemeContext';
 import { FontFamily, FontSize } from '../../constants/typography';
 import { Spacing } from '../../constants/layout';
 import { OnboardingProgress } from './OnboardingProgress';
@@ -17,46 +17,61 @@ interface Props {
 }
 
 export function StepWrapper({ step, total, title, subtitle, onSkip, footer, children }: Props) {
+  const C = useColors();
   return (
-    <SafeAreaView style={styles.safe}>
-      <Animated.View entering={FadeIn.duration(300)} style={styles.container}>
-        <View style={styles.header}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.background }}>
+      <Animated.View
+        entering={FadeIn.duration(300)}
+        style={{ flex: 1, paddingHorizontal: Spacing.base, paddingTop: Spacing.base }}
+      >
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: Spacing['2xl'],
+          }}
+        >
           <OnboardingProgress total={total} current={step} />
           {onSkip && (
             <TouchableOpacity onPress={onSkip}>
-              <Text style={styles.skip}>Skip</Text>
+              <Text style={{ fontFamily: FontFamily.medium, fontSize: FontSize.base, color: C.textMuted }}>
+                Skip
+              </Text>
             </TouchableOpacity>
           )}
         </View>
-        <View style={styles.titleBlock}>
-          <Text style={styles.title}>{title}</Text>
-          {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+
+        <View style={{ marginBottom: Spacing['2xl'] }}>
+          <Text style={{ fontFamily: FontFamily.bold, fontSize: FontSize['3xl'], color: C.text, lineHeight: 38 }}>
+            {title}
+          </Text>
+          {subtitle ? (
+            <Text
+              style={{
+                fontFamily: FontFamily.regular,
+                fontSize: FontSize.base,
+                color: C.textMuted,
+                marginTop: Spacing.sm,
+                lineHeight: 22,
+              }}
+            >
+              {subtitle}
+            </Text>
+          ) : null}
         </View>
 
         <ScrollView
-          style={styles.scroll}
-          contentContainerStyle={styles.scrollContent}
+          style={{ flex: 1 }}
+          contentContainerStyle={{ paddingBottom: Spacing.lg }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
           {children}
         </ScrollView>
 
-        {footer && <View style={styles.footer}>{footer}</View>}
+        {footer && <View style={{ paddingVertical: Spacing.lg }}>{footer}</View>}
       </Animated.View>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: Colors.background },
-  container: { flex: 1, paddingHorizontal: Spacing.base, paddingTop: Spacing.base },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing['2xl'] },
-  skip: { fontFamily: FontFamily.medium, fontSize: FontSize.base, color: Colors.textMuted },
-  titleBlock: { marginBottom: Spacing['2xl'] },
-  title: { fontFamily: FontFamily.bold, fontSize: FontSize['3xl'], color: Colors.text, lineHeight: 38 },
-  subtitle: { fontFamily: FontFamily.regular, fontSize: FontSize.base, color: Colors.textMuted, marginTop: Spacing.sm, lineHeight: 22 },
-  scroll: { flex: 1 },
-  scrollContent: { paddingBottom: Spacing.lg },
-  footer: { paddingVertical: Spacing.lg },
-});

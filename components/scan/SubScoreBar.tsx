@@ -1,9 +1,9 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, withDelay } from 'react-native-reanimated';
-import { Colors } from '../../constants/colors';
 import { FontFamily, FontSize } from '../../constants/typography';
-import { Radius, Spacing } from '../../constants/layout';
+import { Radius } from '../../constants/layout';
+import { useColors } from '../../context/ThemeContext';
 
 interface Props {
   label: string;
@@ -14,6 +14,7 @@ interface Props {
 }
 
 export function SubScoreBar({ label, value, max = 250, color, delay = 0 }: Props) {
+  const C = useColors();
   const width = useSharedValue(0);
 
   useEffect(() => {
@@ -21,30 +22,23 @@ export function SubScoreBar({ label, value, max = 250, color, delay = 0 }: Props
   }, [value]);
 
   const barStyle = useAnimatedStyle(() => ({
-    width: `${width.value * 100}%`,
+    width: `${width.value * 100}%` as any,
     backgroundColor: color,
     height: '100%',
     borderRadius: Radius.full,
   }));
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.label}>{label}</Text>
-        <Text style={[styles.value, { color }]}>{value}<Text style={styles.max}>/{max}</Text></Text>
+    <View style={{ gap: 8 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ fontFamily: FontFamily.medium, fontSize: FontSize.base, color: C.text }}>{label}</Text>
+        <Text style={{ fontFamily: FontFamily.bold, fontSize: FontSize.base, color }}>
+          {value}<Text style={{ fontFamily: FontFamily.regular, fontSize: FontSize.sm, color: C.textMuted }}>/{max}</Text>
+        </Text>
       </View>
-      <View style={styles.track}>
+      <View style={{ height: 8, backgroundColor: C.border, borderRadius: Radius.full, overflow: 'hidden' }}>
         <Animated.View style={barStyle} />
       </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { gap: 8 },
-  header: { flexDirection: 'row', justifyContent: 'space-between' },
-  label: { fontFamily: FontFamily.medium, fontSize: FontSize.base, color: Colors.text },
-  value: { fontFamily: FontFamily.bold, fontSize: FontSize.base },
-  max: { fontFamily: FontFamily.regular, fontSize: FontSize.sm, color: Colors.textMuted },
-  track: { height: 8, backgroundColor: Colors.border, borderRadius: Radius.full, overflow: 'hidden' },
-});

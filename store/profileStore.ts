@@ -42,10 +42,8 @@ export const useProfileStore = create<ProfileStore>()(
         profile: state.profile,
         onboarding: state.onboarding,
       }),
-      onRehydrateStorage: () => (_state, error) => {
-        if (!error) {
-          useProfileStore.setState({ _hasHydrated: true });
-        }
+      onRehydrateStorage: () => (_state, _error) => {
+        useProfileStore.setState({ _hasHydrated: true });
       },
     }
   )

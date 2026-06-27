@@ -1,5 +1,6 @@
 import React from 'react';
 import { TouchableOpacity, Text, ViewStyle, TextStyle, ActivityIndicator } from 'react-native';
+import { Button as PaperButton } from 'react-native-paper';
 import * as Haptics from 'expo-haptics';
 import { FontFamily, FontSize } from '../../constants/typography';
 import { Radius, Spacing } from '../../constants/layout';
@@ -26,39 +27,78 @@ export function Button({ label, onPress, variant = 'primary', loading, disabled,
     onPress();
   };
 
-  const containerStyle: ViewStyle = {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.xl,
-    borderRadius: Radius.full,
-    gap: Spacing.sm,
-    opacity: disabled || loading ? 0.5 : 1,
-    ...(variant === 'primary' && { backgroundColor: C.accent }),
-    ...(variant === 'ghost' && { backgroundColor: C.cardBg }),
-    ...(variant === 'outline' && { backgroundColor: 'transparent', borderWidth: 1, borderColor: C.border }),
-    ...(variant === 'danger' && { backgroundColor: C.error }),
-    ...style,
-  };
+  const labelStyle = [{ fontFamily: FontFamily.semiBold, fontSize: FontSize.base, letterSpacing: 0 }, textStyle];
+  const contentStyle = { paddingVertical: 4 };
+  const borderRadius = { borderRadius: 14 };
 
-  const labelColor =
-    variant === 'primary' ? C.background :
-    variant === 'danger'  ? C.white :
-    C.text;
+  if (variant === 'danger') {
+    return (
+      <TouchableOpacity
+        style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: Spacing.md, paddingHorizontal: Spacing.xl, borderRadius: Radius.full, gap: Spacing.sm, backgroundColor: C.error, opacity: disabled || loading ? 0.5 : 1 }, style]}
+        onPress={handlePress}
+        disabled={disabled || loading}
+        activeOpacity={0.8}
+      >
+        {loading ? <ActivityIndicator color={C.white} /> : (
+          <>
+            {icon}
+            <Text style={[{ fontFamily: FontFamily.semiBold, fontSize: FontSize.base, color: C.white }, textStyle]}>
+              {label}
+            </Text>
+          </>
+        )}
+      </TouchableOpacity>
+    );
+  }
+
+  if (variant === 'outline') {
+    return (
+      <PaperButton
+        mode="contained-tonal"
+        onPress={handlePress}
+        loading={loading}
+        disabled={disabled}
+        buttonColor={C.accentFaint}
+        textColor={C.accent}
+        labelStyle={labelStyle}
+        contentStyle={contentStyle}
+        style={[borderRadius, style]}
+      >
+        {label}
+      </PaperButton>
+    );
+  }
+
+  if (variant === 'ghost') {
+    return (
+      <PaperButton
+        mode="text"
+        onPress={handlePress}
+        loading={loading}
+        disabled={disabled}
+        textColor={C.accent}
+        labelStyle={labelStyle}
+        contentStyle={contentStyle}
+        style={[borderRadius, style]}
+      >
+        {label}
+      </PaperButton>
+    );
+  }
 
   return (
-    <TouchableOpacity style={containerStyle} onPress={handlePress} disabled={disabled || loading} activeOpacity={0.8}>
-      {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? C.background : C.accent} />
-      ) : (
-        <>
-          {icon}
-          <Text style={[{ fontFamily: FontFamily.semiBold, fontSize: FontSize.base, color: labelColor }, textStyle]}>
-            {label}
-          </Text>
-        </>
-      )}
-    </TouchableOpacity>
+    <PaperButton
+      mode="contained"
+      onPress={handlePress}
+      loading={loading}
+      disabled={disabled}
+      buttonColor={C.accent}
+      textColor={C.background}
+      labelStyle={labelStyle}
+      contentStyle={contentStyle}
+      style={[borderRadius, style]}
+    >
+      {label}
+    </PaperButton>
   );
 }

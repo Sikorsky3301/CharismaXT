@@ -81,8 +81,7 @@ export default function SignIn() {
 
       if (data.session) {
         setSession(data.session);
-        const savedProfile = useProfileStore.getState().profile;
-        router.replace(savedProfile?.onboarding_done ? '/(tabs)' : '/');
+        router.replace('/onboarding/welcome');
       } else {
         setMode('confirm_email');
       }

@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import { Colors } from '../../constants/colors';
+import { View } from 'react-native';
+import { useColors } from '../../context/ThemeContext';
 import { Radius } from '../../constants/layout';
 
 interface Props {
@@ -9,23 +9,21 @@ interface Props {
 }
 
 export function OnboardingProgress({ total, current }: Props) {
+  const C = useColors();
   return (
-    <View style={styles.row}>
+    <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
       {Array.from({ length: total }, (_, i) => (
-        <View key={i} style={[styles.dot, i < current && styles.done, i === current && styles.active]} />
+        <View
+          key={i}
+          style={{
+            width: i === current ? 24 : i < current ? 16 : 8,
+            height: 8,
+            borderRadius: Radius.full,
+            backgroundColor:
+              i === current ? C.vivid5 : i < current ? C.vivid5 + 'AA' : C.border,
+          }}
+        />
       ))}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 6, alignItems: 'center' },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: Radius.full,
-    backgroundColor: Colors.border,
-  },
-  done: { backgroundColor: Colors.accentDim, width: 16 },
-  active: { backgroundColor: Colors.accent, width: 24 },
-});

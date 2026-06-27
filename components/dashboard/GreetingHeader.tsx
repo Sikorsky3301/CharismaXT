@@ -24,10 +24,10 @@ export function GreetingHeader({ name, streak, onNotificationPress }: Props) {
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.md }}>
       <View style={{
         width: 46, height: 46, borderRadius: Radius.full,
-        backgroundColor: C.accentFaint, borderWidth: 2, borderColor: C.accent,
+        backgroundColor: C.vivid5,
         alignItems: 'center', justifyContent: 'center',
       }}>
-        <Text style={{ fontFamily: FontFamily.bold, fontSize: FontSize.lg, color: C.accent }}>
+        <Text style={{ fontFamily: FontFamily.bold, fontSize: FontSize.lg, color: C.onVivid }}>
           {name?.[0]?.toUpperCase() ?? 'U'}
         </Text>
       </View>
@@ -45,13 +45,14 @@ export function GreetingHeader({ name, streak, onNotificationPress }: Props) {
         {streak > 0 && (
           <View style={{
             flexDirection: 'row', alignItems: 'center',
-            backgroundColor: 'rgba(255,107,53,0.12)',
+            backgroundColor: C.vivid3,
             paddingHorizontal: Spacing.sm, paddingVertical: 5,
             borderRadius: Radius.full, gap: 4,
-            borderWidth: 1, borderColor: 'rgba(255,107,53,0.3)',
           }}>
-            <Ionicons name="flame" size={15} color="#FF6B35" />
-            <Text style={{ fontFamily: FontFamily.bold, fontSize: FontSize.sm, color: '#FF6B35' }}>{streak}</Text>
+            <Ionicons name="flame" size={15} color={C.onVivid} />
+            <Text style={{ fontFamily: FontFamily.bold, fontSize: FontSize.sm, color: C.onVivid }}>
+              {streak}
+            </Text>
           </View>
         )}
         <TouchableOpacity onPress={onNotificationPress} style={{ padding: 4 }}>

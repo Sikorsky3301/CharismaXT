@@ -35,10 +35,10 @@ export const Shadow = {
     elevation: 6,
   },
   accent: {
-    shadowColor: '#D5FF5F',
+    shadowColor: '#38BDF8',
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
+    shadowOpacity: 0.35,
+    shadowRadius: 14,
     elevation: 8,
   },
 } as const;

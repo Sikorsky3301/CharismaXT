@@ -1,25 +1,19 @@
 import React, { useState, useMemo } from 'react';
-import {
-  ScrollView, View, Text, StyleSheet, SafeAreaView,
-  TouchableOpacity, TextInput, Alert,
-} from 'react-native';
+import { ScrollView, View, Text, StyleSheet, SafeAreaView, TouchableOpacity, TextInput, Alert } from 'react-native';
+import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
+import { Avatar, ProgressBar, List, Divider, SegmentedButtons, Chip } from 'react-native-paper';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { FontFamily, FontSize } from '../../constants/typography';
 import { Spacing, Radius } from '../../constants/layout';
-import { Badge } from '../../components/ui/Badge';
 import { useAuthStore } from '../../store/authStore';
 import { useProfileStore } from '../../store/profileStore';
 import { useScanStore } from '../../store/scanStore';
 import { useWorkoutStore } from '../../store/workoutStore';
 import { useSettingsStore, ThemeChoice } from '../../store/settingsStore';
 import { useColors } from '../../context/ThemeContext';
-
-const THEME_OPTIONS: { value: ThemeChoice; label: string; icon: string }[] = [
-  { value: 'dark',   label: 'Dark',   icon: 'moon' },
-  { value: 'light',  label: 'Light',  icon: 'sunny' },
-  { value: 'system', label: 'System', icon: 'phone-portrait-outline' },
-];
+import { Button } from '../../components/ui/Button';
+import { useScreenAnimation } from '../../hooks/useScreenAnimation';
 
 const GOAL_LABELS: Record<string, string> = {
   build_muscle: 'Build Muscle',
@@ -39,10 +33,8 @@ export default function ProfileScreen() {
 
   const [editMode, setEditMode] = useState(false);
   const [name, setName] = useState(profile?.name ?? '');
-  const [showAppearance, setShowAppearance] = useState(false);
   const streak = getStreak();
-
-  // Build styles dynamically from current theme colors
+  const screenStyle = useScreenAnimation();
   const s = useMemo(() => makeStyles(C), [C]);
 
   const saveName = () => {
@@ -53,154 +45,171 @@ export default function ProfileScreen() {
   const handleSignOut = () => {
     Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
       { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Sign Out', style: 'destructive',
-        onPress: async () => { await signOut(); router.replace('/(auth)/sign-in'); },
-      },
+      { text: 'Sign Out', style: 'destructive', onPress: async () => { await signOut(); router.replace('/(auth)/sign-in'); } },
     ]);
   };
 
+  const bodyStats = [
+    { label: 'Age',    value: `${profile?.age ?? '--'} yrs`,             color: C.vivid3 },
+    { label: 'Height', value: `${profile?.height_cm ?? '--'} cm`,        color: C.vivid6 },
+    { label: 'Weight', value: `${profile?.weight_kg ?? '--'} kg`,        color: C.vivid2 },
+    { label: 'Target', value: `${profile?.target_weight_kg ?? '--'} kg`, color: C.vivid4 },
+  ];
+
+  const statItems = [
+    { val: streak,                  lbl: 'Streak', color: C.vivid3 },
+    { val: scans.length,            lbl: 'Scans',  color: C.vivid6 },
+    { val: scans[0]?.total_score ?? 0, lbl: 'Score', color: C.vivid5 },
+  ];
+
+  const settingsItems = [
+    { icon: 'notifications-outline',  label: 'Notifications',   color: C.vivid3 },
+    { icon: 'lock-closed-outline',    label: 'Privacy & Data',  color: C.vivid2 },
+    { icon: 'help-circle-outline',    label: 'Help & FAQ',      color: C.vivid6 },
+    { icon: 'star-outline',           label: 'Rate CharismaXT', color: C.vivid4 },
+  ];
+
+  const goalColors = [C.vivid1, C.vivid2, C.vivid4, C.vivid5, C.vivid3];
+
   return (
     <SafeAreaView style={s.safe}>
-      <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
-        <Text style={s.title}>Profile</Text>
+      <Animated.View style={[{ flex: 1 }, screenStyle]}>
+      <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
 
-        {/* ── Profile card ─── */}
-        <View style={s.card}>
-          <View style={s.avatarRow}>
-            <View style={s.avatar}>
-              <Text style={s.avatarText}>{(profile?.name || 'U')[0].toUpperCase()}</Text>
-            </View>
-            <View style={{ flex: 1, gap: 4 }}>
-              {editMode ? (
-                <TextInput
-                  style={s.nameInput}
-                  value={name}
-                  onChangeText={setName}
-                  autoFocus
-                  onBlur={saveName}
-                  returnKeyType="done"
-                  onSubmitEditing={saveName}
-                  placeholder="Your name"
-                  placeholderTextColor={C.textDim}
-                />
-              ) : (
-                <TouchableOpacity style={s.nameRow} onPress={() => setEditMode(true)}>
-                  <Text style={s.profileName}>{profile?.name || 'Athlete'}</Text>
-                  <Ionicons name="pencil-outline" size={14} color={C.textMuted} />
-                </TouchableOpacity>
-              )}
-              <Text style={s.profileSub}>
-                {profile?.experience?.replace('_', ' ')} · {profile?.activity_level?.replace(/_/g, ' ')}
-              </Text>
-            </View>
+        {/* ── Hero section ── */}
+        <Animated.View entering={FadeIn.duration(400)} style={s.hero}>
+          {/* Violet avatar */}
+          <Avatar.Text
+            size={88}
+            label={(profile?.name || 'U')[0].toUpperCase()}
+            style={{ backgroundColor: C.vivid5 }}
+            labelStyle={{ fontFamily: FontFamily.bold, color: C.onVivid, fontSize: 36 }}
+          />
+          <View style={{ alignItems: 'center', gap: 2, marginTop: 10 }}>
+            {editMode ? (
+              <TextInput
+                style={[s.nameInput, { textAlign: 'center' }]}
+                value={name}
+                onChangeText={setName}
+                autoFocus
+                onBlur={saveName}
+                returnKeyType="done"
+                onSubmitEditing={saveName}
+                placeholderTextColor={C.textDim}
+              />
+            ) : (
+              <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} onPress={() => setEditMode(true)}>
+                <Text style={s.heroName}>{profile?.name || 'Athlete'}</Text>
+                <Ionicons name="pencil-outline" size={14} color={C.textMuted} />
+              </TouchableOpacity>
+            )}
+            <Text style={s.heroSub}>
+              {profile?.experience?.replace('_', ' ')} · {profile?.activity_level?.replace(/_/g, ' ')}
+            </Text>
           </View>
 
-          <View style={s.statsRow}>
-            {[
-              { val: streak, lbl: 'Streak' },
-              { val: scans.length, lbl: 'Scans' },
-              { val: scans[0]?.total_score ?? 0, lbl: 'Charisma', accent: true },
-            ].map((item, i) => (
+          {/* Stats row — each value in its own vivid color */}
+          <View style={s.statsCard}>
+            {statItems.map((item, i) => (
               <React.Fragment key={item.lbl}>
                 {i > 0 && <View style={s.statDivider} />}
                 <View style={s.statItem}>
-                  <Text style={[s.statVal, item.accent && { color: C.accent }]}>{item.val}</Text>
+                  <Text style={[s.statVal, { color: item.color }]}>{item.val}</Text>
                   <Text style={s.statLbl}>{item.lbl}</Text>
                 </View>
               </React.Fragment>
             ))}
           </View>
 
+          {/* Goal chips — each chip uses a different vivid color */}
           {(profile?.goals ?? []).length > 0 && (
-            <View style={s.goalsRow}>
-              {profile!.goals.map((g) => (
-                <Badge key={g} label={GOAL_LABELS[g] ?? g} color={C.accent} bgColor={C.accentFaint} />
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+              {profile!.goals.map((g, i) => (
+                <Chip
+                  key={g}
+                  style={{ backgroundColor: goalColors[i % goalColors.length] }}
+                  textStyle={{ fontFamily: FontFamily.medium, fontSize: 12, color: C.onVivid }}
+                  compact
+                >
+                  {GOAL_LABELS[g] ?? g}
+                </Chip>
               ))}
             </View>
           )}
-        </View>
+        </Animated.View>
 
-        {/* ── Body stats ─── */}
-        <View style={s.card}>
-          <Text style={s.sectionTitle}>Body Stats</Text>
-          {[
-            ['Age', `${profile?.age ?? '--'} yrs`],
-            ['Height', `${profile?.height_cm ?? '--'} cm`],
-            ['Weight', `${profile?.weight_kg ?? '--'} kg`],
-            ['Target Weight', `${profile?.target_weight_kg ?? '--'} kg`],
-          ].map(([label, value]) => (
-            <View key={label} style={s.statRow}>
-              <Text style={s.statRowLabel}>{label}</Text>
-              <Text style={s.statRowValue}>{value}</Text>
+        {/* ── Body stats 2×2 grid ── */}
+        <Animated.View entering={FadeInDown.delay(80).duration(350)}>
+          <View style={s.card}>
+            <Text style={s.sectionTitle}>Body Stats</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+              {bodyStats.map(({ label, value, color }) => (
+                <View key={label} style={s.statTile}>
+                  <Text style={[s.tileValue, { color }]}>{value}</Text>
+                  <Text style={s.tileLabel}>{label}</Text>
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
+          </View>
+        </Animated.View>
 
-        {/* ── Settings menu ─── */}
-        <View style={[s.card, { padding: 0, overflow: 'hidden' }]}>
-          {/* Appearance row */}
-          <TouchableOpacity style={s.menuRow} onPress={() => setShowAppearance(!showAppearance)} activeOpacity={0.7}>
-            <View style={s.menuIconWrap}>
-              <Ionicons name="color-palette-outline" size={18} color={C.textMuted} />
-            </View>
-            <Text style={s.menuLabel}>Appearance</Text>
-            <Ionicons name={showAppearance ? 'chevron-up' : 'chevron-down'} size={16} color={C.textDim} />
-          </TouchableOpacity>
+        {/* ── Appearance ── */}
+        <Animated.View entering={FadeInDown.delay(140).duration(350)}>
+          <View style={s.card}>
+            <Text style={s.sectionTitle}>Appearance</Text>
+            <SegmentedButtons
+              value={theme}
+              onValueChange={(v) => setTheme(v as ThemeChoice)}
+              buttons={[
+                { value: 'dark', label: 'Dark', icon: 'weather-night' },
+                { value: 'light', label: 'Light', icon: 'weather-sunny' },
+                { value: 'system', label: 'Auto', icon: 'cellphone' },
+              ]}
+              style={{ borderRadius: 12 }}
+              theme={{
+                colors: {
+                  secondaryContainer: C.vivid5,
+                  onSecondaryContainer: C.onVivid,
+                  outline: C.border,
+                  onSurface: C.textMuted,
+                  surfaceVariant: C.cardBg2,
+                },
+                fonts: { labelLarge: { fontFamily: FontFamily.semiBold, fontSize: 13, fontWeight: '600', letterSpacing: 0 } as any },
+              }}
+            />
+          </View>
+        </Animated.View>
 
-          {showAppearance && (
-            <View style={s.themePanel}>
-              <Text style={s.themeHint}>Choose your preferred theme</Text>
-              <View style={s.themeOptions}>
-                {THEME_OPTIONS.map((t) => {
-                  const active = theme === t.value;
-                  return (
-                    <TouchableOpacity
-                      key={t.value}
-                      style={[s.themeCard, active && { borderColor: C.accent, backgroundColor: C.accentFaint }]}
-                      onPress={() => setTheme(t.value)}
-                      activeOpacity={0.75}
-                    >
-                      <Ionicons name={t.icon as any} size={22} color={active ? C.accent : C.textMuted} />
-                      <Text style={[s.themeLabel, active && { color: C.accent }]}>{t.label}</Text>
-                      {active && (
-                        <View style={[s.themeCheck, { backgroundColor: C.accent }]}>
-                          <Ionicons name="checkmark" size={11} color={C.background} />
-                        </View>
-                      )}
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-          )}
+        {/* ── Settings list — colorful icon wraps ── */}
+        <Animated.View entering={FadeInDown.delay(200).duration(350)}>
+          <View style={[s.card, { padding: 0, overflow: 'hidden' }]}>
+            {settingsItems.map((item, i) => (
+              <React.Fragment key={item.label}>
+                {i > 0 && <Divider style={{ backgroundColor: C.border }} />}
+                <List.Item
+                  title={item.label}
+                  titleStyle={{ fontFamily: FontFamily.medium, fontSize: FontSize.base, color: C.text }}
+                  left={() => (
+                    <View style={{ width: 32, height: 32, borderRadius: 8, backgroundColor: item.color, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginLeft: 8 }}>
+                      <Ionicons name={item.icon as any} size={17} color={C.onVivid} />
+                    </View>
+                  )}
+                  right={() => <Ionicons name="chevron-forward" size={16} color={C.textDim} style={{ alignSelf: 'center', marginRight: 12 }} />}
+                  style={{ paddingVertical: 4, paddingHorizontal: 12 }}
+                />
+              </React.Fragment>
+            ))}
+          </View>
+        </Animated.View>
 
-          <View style={s.divider} />
-
-          {[
-            { icon: 'notifications-outline', label: 'Notifications' },
-            { icon: 'lock-closed-outline', label: 'Privacy & Data' },
-            { icon: 'help-circle-outline', label: 'Help & FAQ' },
-            { icon: 'star-outline', label: 'Rate CharismaXT' },
-          ].map((item) => (
-            <TouchableOpacity key={item.label} style={s.menuRow} activeOpacity={0.7}>
-              <View style={s.menuIconWrap}>
-                <Ionicons name={item.icon as any} size={18} color={C.textMuted} />
-              </View>
-              <Text style={s.menuLabel}>{item.label}</Text>
-              <Ionicons name="chevron-forward" size={16} color={C.textDim} />
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        {/* ── Sign Out ─── */}
-        <TouchableOpacity style={s.signOutBtn} onPress={handleSignOut} activeOpacity={0.8}>
-          <Ionicons name="log-out-outline" size={18} color={C.error} />
-          <Text style={s.signOutText}>Sign Out</Text>
-        </TouchableOpacity>
+        {/* ── Sign out ── */}
+        <Animated.View entering={FadeInDown.delay(260).duration(350)}>
+          <Button label="Sign Out" variant="danger" onPress={handleSignOut} />
+        </Animated.View>
 
         <Text style={s.version}>CharismaXT v1.0.0</Text>
       </ScrollView>
+      </Animated.View>
     </SafeAreaView>
   );
 }
@@ -208,79 +217,26 @@ export default function ProfileScreen() {
 function makeStyles(C: ReturnType<typeof useColors>) {
   return StyleSheet.create({
     safe: { flex: 1, backgroundColor: C.background },
-    content: { padding: Spacing.base, gap: Spacing.md, paddingBottom: Spacing['3xl'] },
-    title: { fontFamily: FontFamily.bold, fontSize: FontSize['2xl'], color: C.text },
+    scroll: { padding: Spacing.base, gap: Spacing.md, paddingBottom: Spacing['3xl'] },
 
-    card: {
-      backgroundColor: C.cardBg,
-      borderRadius: Radius.lg,
-      padding: Spacing.base,
-      gap: Spacing.md,
-      borderWidth: 1,
-      borderColor: C.border,
-    },
-    avatarRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-    avatar: {
-      width: 64, height: 64, borderRadius: Radius.full,
-      backgroundColor: C.accentFaint, borderWidth: 2, borderColor: C.accent,
-      alignItems: 'center', justifyContent: 'center',
-    },
-    avatarText: { fontFamily: FontFamily.bold, fontSize: FontSize['2xl'], color: C.accent },
-    nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    profileName: { fontFamily: FontFamily.bold, fontSize: FontSize.xl, color: C.text },
-    profileSub: { fontFamily: FontFamily.regular, fontSize: FontSize.sm, color: C.textMuted, textTransform: 'capitalize' },
-    nameInput: {
-      fontFamily: FontFamily.bold, fontSize: FontSize.xl, color: C.text,
-      borderBottomWidth: 1, borderBottomColor: C.accent, paddingBottom: 2,
-    },
+    hero: { alignItems: 'center', gap: 10, backgroundColor: C.cardBg, borderRadius: 22, padding: Spacing.xl, borderWidth: 1, borderColor: C.border },
+    heroName: { fontFamily: FontFamily.black, fontSize: 26, color: C.text, letterSpacing: -0.5 },
+    heroSub: { fontFamily: FontFamily.regular, fontSize: FontSize.sm, color: C.textMuted, textTransform: 'capitalize', textAlign: 'center' },
+    nameInput: { fontFamily: FontFamily.black, fontSize: 26, color: C.text, borderBottomWidth: 1, borderBottomColor: C.vivid5, paddingBottom: 2, width: 200 },
 
-    statsRow: { flexDirection: 'row', alignItems: 'center' },
+    statsCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.cardBg2, borderRadius: 16, paddingVertical: 14, paddingHorizontal: 8, width: '100%', borderWidth: 1, borderColor: C.border },
     statItem: { flex: 1, alignItems: 'center', gap: 2 },
     statVal: { fontFamily: FontFamily.black, fontSize: FontSize['2xl'], color: C.text },
     statLbl: { fontFamily: FontFamily.regular, fontSize: FontSize.xs, color: C.textMuted },
-    statDivider: { width: 1, height: 40, backgroundColor: C.border },
-    goalsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs },
+    statDivider: { width: 1, height: 38, backgroundColor: C.border },
 
-    sectionTitle: { fontFamily: FontFamily.semiBold, fontSize: FontSize.base, color: C.text },
-    statRow: {
-      flexDirection: 'row', justifyContent: 'space-between',
-      paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.border,
-    },
-    statRowLabel: { fontFamily: FontFamily.regular, fontSize: FontSize.base, color: C.textMuted },
-    statRowValue: { fontFamily: FontFamily.semiBold, fontSize: FontSize.base, color: C.text },
+    card: { backgroundColor: C.cardBg, borderRadius: 22, padding: Spacing.base, gap: Spacing.md, borderWidth: 1, borderColor: C.border },
+    sectionTitle: { fontFamily: FontFamily.bold, fontSize: FontSize.base, color: C.text },
 
-    menuRow: {
-      flexDirection: 'row', alignItems: 'center',
-      paddingVertical: 14, paddingHorizontal: Spacing.md, gap: Spacing.md,
-    },
-    menuIconWrap: {
-      width: 32, height: 32, borderRadius: 8,
-      backgroundColor: C.cardBg2, alignItems: 'center', justifyContent: 'center',
-    },
-    menuLabel: { flex: 1, fontFamily: FontFamily.medium, fontSize: FontSize.base, color: C.text },
-    divider: { height: 1, backgroundColor: C.border, marginHorizontal: Spacing.md },
+    statTile: { width: '47.5%', backgroundColor: C.cardBg2, borderRadius: 14, padding: 14, gap: 2, borderWidth: 1, borderColor: C.border },
+    tileValue: { fontFamily: FontFamily.black, fontSize: FontSize['2xl'], color: C.text },
+    tileLabel: { fontFamily: FontFamily.medium, fontSize: FontSize.xs, color: C.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 },
 
-    themePanel: { paddingHorizontal: Spacing.md, paddingBottom: Spacing.md, gap: Spacing.sm },
-    themeHint: { fontFamily: FontFamily.regular, fontSize: FontSize.sm, color: C.textMuted },
-    themeOptions: { flexDirection: 'row', gap: Spacing.sm },
-    themeCard: {
-      flex: 1, alignItems: 'center', paddingVertical: Spacing.md, gap: 6,
-      backgroundColor: C.cardBg2, borderRadius: 12,
-      borderWidth: 1, borderColor: C.border,
-    },
-    themeLabel: { fontFamily: FontFamily.medium, fontSize: FontSize.sm, color: C.textMuted },
-    themeCheck: {
-      position: 'absolute', top: 6, right: 6,
-      width: 16, height: 16, borderRadius: 8,
-      alignItems: 'center', justifyContent: 'center',
-    },
-
-    signOutBtn: {
-      flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-      gap: Spacing.sm, padding: Spacing.md, borderRadius: Radius.lg,
-      borderWidth: 1, borderColor: C.error + '50', backgroundColor: C.error + '10',
-    },
-    signOutText: { fontFamily: FontFamily.semiBold, fontSize: FontSize.base, color: C.error },
     version: { fontFamily: FontFamily.regular, fontSize: FontSize.xs, color: C.textDim, textAlign: 'center' },
   });
 }

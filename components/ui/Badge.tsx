@@ -1,8 +1,8 @@
 import React from 'react';
-import { View, Text, StyleSheet, ViewStyle } from 'react-native';
-import { Colors } from '../../constants/colors';
+import { View, Text, ViewStyle } from 'react-native';
 import { FontFamily, FontSize } from '../../constants/typography';
 import { Radius, Spacing } from '../../constants/layout';
+import { useColors } from '../../context/ThemeContext';
 
 interface Props {
   label: string;
@@ -11,25 +11,25 @@ interface Props {
   style?: ViewStyle;
 }
 
-export function Badge({ label, color = Colors.accent, bgColor = Colors.accentFaint, style }: Props) {
+export function Badge({ label, color, bgColor, style }: Props) {
+  const C = useColors();
   return (
-    <View style={[styles.badge, { backgroundColor: bgColor }, style]}>
-      <Text style={[styles.text, { color }]}>{label}</Text>
+    <View style={[{
+      paddingHorizontal: Spacing.sm,
+      paddingVertical: Spacing.xs,
+      borderRadius: Radius.full,
+      alignSelf: 'flex-start',
+      backgroundColor: bgColor ?? C.accentFaint,
+    }, style]}>
+      <Text style={{
+        fontFamily: FontFamily.medium,
+        fontSize: FontSize.xs,
+        textTransform: 'uppercase',
+        letterSpacing: 0.8,
+        color: color ?? C.accent,
+      }}>
+        {label}
+      </Text>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  badge: {
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: Spacing.xs,
-    borderRadius: Radius.full,
-    alignSelf: 'flex-start',
-  },
-  text: {
-    fontFamily: FontFamily.medium,
-    fontSize: FontSize.xs,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-  },
-});

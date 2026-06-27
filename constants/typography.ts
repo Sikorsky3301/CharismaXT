@@ -1,10 +1,10 @@
 export const FontFamily = {
-  black: 'Poppins_900Black',
-  bold: 'Poppins_700Bold',
-  semiBold: 'Poppins_600SemiBold',
-  medium: 'Poppins_500Medium',
-  regular: 'Poppins_400Regular',
-  light: 'Poppins_300Light',
+  black: 'Nunito_900Black',
+  bold: 'Nunito_700Bold',
+  semiBold: 'Nunito_600SemiBold',
+  medium: 'Nunito_500Medium',
+  regular: 'Nunito_400Regular',
+  light: 'Nunito_300Light',
 } as const;
 
 export const FontSize = {
